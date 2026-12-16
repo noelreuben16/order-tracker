@@ -10,10 +10,10 @@
 // tabs in the same browser.
 
 const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyC7SlCAYcvZSwjqccznfc4NhU7zmyTC4Uc',
+  authDomain: 'home-exotics-orders.firebaseapp.com',
+  projectId: 'home-exotics-orders',
+  storageBucket: 'home-exotics-orders.firebasestorage.app',
+  messagingSenderId: '1013442308586',
+  appId: '1:1013442308586:web:0eeb755c57595785c82a93',
 };
