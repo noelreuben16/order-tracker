@@ -23,6 +23,14 @@
 }
 .chooser h1 { margin: 4px 0 0; }
 
+/* Two overlapping round photos on the home screen */
+.portraits { display: flex; justify-content: center; }
+.portraits .chef-photo {
+  margin: 0;
+  box-shadow: 0 0 0 5px #f6f4ee, 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.portraits .chef-photo + .chef-photo { margin-left: -28px; }
+
 .board-empty { grid-column: 1 / -1; text-align: center; padding: 8vh 16px; color: #9aa0a8; font-size: 20px; }
 .board-empty .chef-photo { width: 120px; height: 120px; opacity: 0.85; }
 
