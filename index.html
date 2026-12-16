@@ -20,6 +20,7 @@
       <p>Both tablets need the same kitchen code. It keeps your orders private.</p>
       <form id="join-form" class="join">
         <input id="code-input" placeholder="Enter kitchen code" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" id="paste-code" hidden>Paste</button>
         <button class="primary">Join</button>
       </form>
       <p class="muted">First device? <button id="create-code" class="link-button">Create a new kitchen code</button></p>
@@ -48,7 +49,36 @@
       document.getElementById('setup').hidden = false;
     } else {
       document.getElementById('links').hidden = false;
-      modeLine.innerHTML = `Kitchen code: <b>${code}</b> · <button class="link-button" id="change">Change</button>`;
+      const justCreated = sessionStorage.getItem('ot-new-code') === '1';
+      sessionStorage.removeItem('ot-new-code');
+
+      modeLine.innerHTML = `
+        <span class="code-card ${justCreated ? 'highlight' : ''}">
+          ${justCreated ? '<span class="code-tip">New code created! Copy or share it, then enter it on the other tablet.</span>' : ''}
+          <span class="code-label">Kitchen code</span>
+          <b class="code">${code}</b>
+          <span class="code-actions">
+            <button id="copy-code">Copy</button>
+            <button id="share-code" hidden>Share</button>
+            <button class="link-button" id="change">Change</button>
+          </span>
+        </span>`;
+
+      const copyButton = document.getElementById('copy-code');
+      copyButton.onclick = async () => {
+        const ok = await copyText(code);
+        copyButton.textContent = ok ? 'Copied ✓' : 'Could not copy';
+        setTimeout(() => (copyButton.textContent = 'Copy'), 2000);
+      };
+
+      // Android's share sheet (WhatsApp, Messages, etc.), if this device has one
+      const shareButton = document.getElementById('share-code');
+      if (navigator.share) {
+        shareButton.hidden = false;
+        shareButton.onclick = () =>
+          navigator.share({ text: `Home Exotics kitchen code: ${code}` }).catch(() => {});
+      }
+
       document.getElementById('change').onclick = () => {
         if (confirm('Remove the kitchen code from this device? You will need to enter it again.')) {
           localStorage.removeItem('ot-kitchen-code');
@@ -57,15 +87,53 @@
       };
     }
 
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Older way, for browsers that block the one above
+        const box = document.createElement('textarea');
+        box.value = text;
+        document.body.appendChild(box);
+        box.select();
+        const ok = document.execCommand('copy');
+        box.remove();
+        return ok;
+      }
+    }
+
+    // Pulls the code out of pasted text, e.g. "Home Exotics kitchen code: k7mq-2xpz-9tdh"
+    function cleanCode(text) {
+      const lower = text.toLowerCase();
+      const match = lower.match(/[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}/);
+      if (match) return match[0];
+      return lower.replace(/^.*code:/, '').trim().replace(/\s+/g, '');
+    }
+
     function saveCode(newCode) {
       localStorage.setItem('ot-kitchen-code', newCode);
       location.reload();
     }
 
+    // Paste button next to the code box
+    const pasteButton = document.getElementById('paste-code');
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      pasteButton.hidden = false;
+      pasteButton.onclick = async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          document.getElementById('code-input').value = cleanCode(text);
+        } catch {
+          alert('Could not paste. Press and hold in the box and choose Paste instead.');
+        }
+      };
+    }
+
     // Join an existing kitchen
     document.getElementById('join-form').onsubmit = (e) => {
       e.preventDefault();
-      const typed = document.getElementById('code-input').value.trim().toLowerCase().replace(/\s+/g, '');
+      const typed = cleanCode(document.getElementById('code-input').value);
       if (typed.length < 12) return alert('That code is too short. Check it and try again.');
       saveCode(typed);
     };
@@ -79,7 +147,7 @@
         newCode += letters[n % letters.length];
         if (i === 3 || i === 7) newCode += '-';
       });
-      alert(`Your kitchen code is:\n\n${newCode}\n\nEnter this same code on the other tablet. You can always see it at the bottom of this page.`);
+      sessionStorage.setItem('ot-new-code', '1'); // show the "copy it" tip once
       saveCode(newCode);
     };
   </script>

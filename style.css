@@ -129,6 +129,26 @@ button.danger { color: var(--red); }
 .link-button { background: none; border: none; padding: 0; min-height: 0; color: #2266cc; text-decoration: underline; }
 .mode-line { color: #888; font-size: 15px; }
 
+/* Kitchen code with Copy / Share */
+.code-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: #fff;
+  border: 1px solid #e2ddd0;
+}
+.code-card.highlight { border: 2px solid var(--brand); background: #fbf8ef; }
+.code-tip { color: #6b5f3a; font-weight: 600; }
+.code-label { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+.code { font-family: ui-monospace, Menlo, monospace; font-size: 24px; color: #1d1d1d; letter-spacing: 0.05em; user-select: all; }
+.code-actions { display: flex; align-items: center; gap: 10px; }
+.code-actions button:not(.link-button) { min-height: 40px; padding: 8px 18px; }
+.code-actions button[hidden] { display: none; }
+#paste-code[hidden] { display: none; }
+
 .status-banner {
   position: sticky;
   top: 0;
