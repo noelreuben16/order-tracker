@@ -25,7 +25,11 @@ function render() {
   document.getElementById('count').textContent = orders.length ? `· ${orders.length} open` : '';
 
   if (!orders.length) {
-    ordersEl.innerHTML = '<p class="empty">No orders yet. New orders appear here.</p>';
+    ordersEl.innerHTML = `
+      <div class="board-empty">
+        <img class="chef-photo" src="images/chef.jpg" alt="">
+        <p>All caught up! New orders will appear here.</p>
+      </div>`;
     return;
   }
 

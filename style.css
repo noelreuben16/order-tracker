@@ -5,8 +5,29 @@
   --green: #1f9d55;
   --red: #d64545;
   --amber: #e0a100;
+  --brand: #9e9169; /* gold from the Home Exotics logo */
   --radius: 12px;
 }
+
+/* Logo and chef photo */
+.bar-logo { height: 30px; width: auto; }
+.home-logo { width: min(320px, 80vw); height: auto; display: block; margin: 0 auto; }
+.chef-photo {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--brand);
+  display: block;
+  margin: 0 auto;
+}
+.chooser h1 { margin: 4px 0 0; }
+
+.board-empty { grid-column: 1 / -1; text-align: center; padding: 8vh 16px; color: #9aa0a8; font-size: 20px; }
+.board-empty .chef-photo { width: 120px; height: 120px; opacity: 0.85; }
+
+/* Hide the small logo on phones to save space */
+@media (max-width: 700px) { .bar-logo { display: none; } }
 
 html, body { margin: 0; height: 100%; }
 
@@ -90,6 +111,8 @@ button.danger { color: var(--red); }
 }
 .big-link small { display: block; font-size: 15px; font-weight: 400; color: #888; margin-top: 4px; }
 .big-link.dark { background: #1b1d21; color: #fff; border-color: #1b1d21; }
+.big-link:not(.dark) { border-color: var(--brand); }
+body.home { background: #f6f4ee; }
 
 /* ===== Order screen ===== */
 body.order { display: flex; flex-direction: column; }
