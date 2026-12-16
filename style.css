@@ -268,6 +268,74 @@ body.order { display: flex; flex-direction: column; }
 .price-input input { width: 100px; }
 .add-row { width: 100%; border-style: dashed; margin-top: 4px; }
 
+/* ===== Order history ===== */
+.home-links { margin: 0; }
+body.history { background: #f6f4ee; }
+.history-main { max-width: 900px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+.day-picker { display: flex; gap: 8px; align-items: center; }
+.day-picker input { flex: 1; min-width: 0; }
+.day-picker button[aria-label] { font-size: 22px; padding: 0 16px; }
+
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stat {
+  background: #fff;
+  border: 1px solid #e2ddd0;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stat-label { font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 0.06em; }
+.stat-value { font-size: 24px; font-weight: 700; }
+.stat-value.good { color: var(--green); }
+.stat-value.warn { color: #b7791f; }
+.stat-note { font-size: 13px; color: #999; }
+.items-sold { margin: 0; color: #555; font-size: 16px; line-height: 1.5; }
+.items-sold:empty { display: none; }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.filters input { flex: 1 1 200px; }
+
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+.h-row {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  background: #fff;
+  border: 1px solid #e2ddd0;
+  border-left: 5px solid var(--green);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.h-row.open { border-left-color: var(--amber); }
+.h-row.cancelled { border-left-color: #bbb; opacity: 0.7; }
+.h-row.cancelled .h-items { text-decoration: line-through; }
+.h-main { flex: 1; min-width: 0; }
+.h-top { display: flex; gap: 10px; align-items: baseline; }
+.h-num { font-weight: 800; font-size: 20px; }
+.h-name { font-weight: 600; font-size: 19px; flex: 1; }
+.h-time { color: #888; font-size: 15px; }
+.h-items { color: #444; margin-top: 4px; }
+.h-note { color: #8a6d1f; font-size: 15px; margin-top: 4px; }
+.h-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.h-total { font-weight: 700; font-size: 19px; }
+
+.pill { font-size: 14px; padding: 4px 12px; border-radius: 999px; min-height: 0; border: 1px solid transparent; white-space: nowrap; }
+.status-open { background: #fdf3dc; color: #8a6100; }
+.status-done { background: #e3f4ea; color: #1b7a45; }
+.status-cancelled { background: #eee; color: #777; }
+button.paid-pill { background: #fdeaea; color: #b33a3a; border-color: #f3c9c9; }
+button.paid-pill.is-paid { background: var(--green); color: #fff; border-color: var(--green); }
+button.small { font-size: 14px; padding: 6px 12px; min-height: 0; }
+
+@media (max-width: 700px) {
+  .summary { grid-template-columns: repeat(2, 1fr); }
+  .h-row { flex-direction: column; }
+  .h-side { flex-direction: row; flex-wrap: wrap; align-items: center; }
+}
+
 /* ===== Kitchen board (dark, easy to read from a distance) ===== */
 body.board { background: #111316; color: #f1f1f1; }
 .board .topbar { background: #1b1d21; border-color: #2a2d33; }
@@ -337,6 +405,47 @@ body.board { background: #111316; color: #f1f1f1; }
   background: #3a3220;
   color: #ffd98a;
   border-radius: 8px;
+}
+
+.card-money {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 14px;
+  padding: 10px 0 2px;
+  border-top: 1px solid #2d3138;
+}
+.card-total { font-size: 22px; font-weight: 700; }
+
+/* "Paid" checkbox (a button that looks like a checkbox) */
+.board .paid-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffb3b3;
+  border-color: #5a3434;
+  background: #2a1f22;
+  font-weight: 600;
+}
+.paid-box {
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+.board .paid-toggle.is-paid { color: #fff; background: var(--green); border-color: var(--green); }
+
+.board a.button-link {
+  color: #f1f1f1;
+  text-decoration: none;
+  border: 1px solid #34383f;
+  background: #24272d;
+  border-radius: 10px;
+  padding: 12px 16px;
 }
 
 .card-actions {

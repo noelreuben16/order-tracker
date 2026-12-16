@@ -18,6 +18,11 @@ function money(amount) {
   return CURRENCY + amount.toLocaleString('en-IN');
 }
 
+// Adds up an order: price × quantity for every item
+function orderTotal(order) {
+  return order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
 // Makes typed text safe to put into the page
 function esc(text) {
   const div = document.createElement('div');

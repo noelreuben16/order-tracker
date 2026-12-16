@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Exotics · Order history</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="history">
+  <header class="topbar">
+    <a href="board.html" class="back">‹</a>
+    <img class="bar-logo" src="images/logo.svg" alt="Home Exotics">
+    <h1>Order history</h1>
+    <button id="download">Download CSV</button>
+  </header>
+
+  <main class="history-main">
+    <!-- Pick a day -->
+    <div class="day-picker">
+      <button id="prev-day" aria-label="Previous day">‹</button>
+      <input type="date" id="date">
+      <button id="next-day" aria-label="Next day">›</button>
+      <button id="today">Today</button>
+    </div>
+
+    <!-- The day at a glance -->
+    <section id="summary" class="summary"></section>
+    <p id="items-sold" class="items-sold"></p>
+
+    <!-- Filters -->
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search name or #number">
+      <select id="status-filter">
+        <option value="all">All orders</option>
+        <option value="open">In kitchen</option>
+        <option value="done">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <select id="paid-filter">
+        <option value="all">Paid &amp; unpaid</option>
+        <option value="paid">Paid</option>
+        <option value="unpaid">Not paid</option>
+      </select>
+    </div>
+
+    <div id="list" class="history-list"></div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="menu.js"></script>
+  <script src="store.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>

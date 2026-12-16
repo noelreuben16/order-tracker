@@ -183,6 +183,25 @@ const Store = (() => {
       return orders.slice();
     },
 
+    // For the history page: all orders between two times (in milliseconds).
+    // Calls fn with the list now, and again whenever it changes.
+    // Returns a function that stops watching.
+    watchOrders(from, to, fn) {
+      if (useFirebase) {
+        if (!kitchen) return () => {};
+        return kitchen
+          .collection('orders')
+          .where('createdAt', '>=', from)
+          .where('createdAt', '<', to)
+          .onSnapshot((snap) => fn(snap.docs.map((doc) => ({ ...doc.data(), id: doc.id }))), showError);
+      }
+      // Test mode only keeps the last 2 days
+      const send = () => fn(orders.filter((o) => o.createdAt >= from && o.createdAt < to));
+      listeners.push(send);
+      send();
+      return () => listeners.splice(listeners.indexOf(send), 1);
+    },
+
     // Order numbers start again at 1 every day
     peekNextNumber() {
       return counter && counter.date === today() ? counter.last + 1 : 1;

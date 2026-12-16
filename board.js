@@ -62,6 +62,13 @@ function render() {
             .join('')}
         </ul>
         ${order.note ? `<p class="note">${esc(order.note)}</p>` : ''}
+        <div class="card-money">
+          <span class="card-total">${money(orderTotal(order))}</span>
+          <button data-act="paid" class="paid-toggle ${order.paid ? 'is-paid' : ''}" aria-pressed="${!!order.paid}">
+            <span class="paid-box">${order.paid ? '✓' : ''}</span>
+            ${order.paid ? 'Paid' : 'Not paid'}
+          </button>
+        </div>
         <footer class="card-actions">
           <button data-act="edit">Edit</button>
           <button data-act="cancel" class="danger">Cancel</button>
@@ -88,10 +95,19 @@ ordersEl.addEventListener('click', (e) => {
     return;
   }
 
-  const act = e.target.dataset.act;
+  const button = e.target.closest('[data-act]');
+  const act = button && button.dataset.act;
+
+  if (act === 'paid') {
+    Store.updateOrder(order.id, { paid: !order.paid, paidAt: order.paid ? null : Date.now() });
+    return;
+  }
+
   if (act === 'complete') {
-    const allDone = order.items.every((item) => item.done);
-    if (!allDone && !confirm(`Not every item is ticked. Complete order #${order.number} anyway?`)) return;
+    const problems = [];
+    if (!order.items.every((item) => item.done)) problems.push('not every item is ticked');
+    if (!order.paid) problems.push("it isn't marked as paid");
+    if (problems.length && !confirm(`Order #${order.number}: ${problems.join(' and ')}. Complete anyway?`)) return;
     Store.updateOrder(order.id, { status: 'done', completedAt: Date.now() });
     showToast(`#${order.number} ${order.name} completed`);
   }
