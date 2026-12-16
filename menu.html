@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit menu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="editor">
+  <header class="topbar">
+    <a href="order.html" class="back">‹ Order screen</a>
+    <h1>Edit menu</h1>
+    <button id="save" class="primary">Save</button>
+  </header>
+
+  <main class="editor-main">
+    <p class="hint">Change names and prices, reorder with the arrows, then tap <b>Save</b>.</p>
+    <div id="rows"></div>
+    <button id="add" class="add-row">+ Add item</button>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="menu.js"></script>
+  <script src="store.js"></script>
+  <script src="menu-edit.js"></script>
+</body>
+</html>

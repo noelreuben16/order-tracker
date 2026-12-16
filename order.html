@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order screen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="order">
+  <header class="topbar">
+    <a href="index.html" class="back">‹</a>
+    <h1>New order <span id="next-number" class="muted"></span></h1>
+    <a href="menu.html" class="small-link">Edit menu</a>
+  </header>
+
+  <div class="order-layout">
+    <!-- Left: tap items to add them -->
+    <main id="menu" class="menu-grid"></main>
+
+    <!-- Right: the current order -->
+    <aside class="cart">
+      <div id="cart-lines" class="cart-lines"></div>
+      <div class="cart-total">
+        <span>Total</span>
+        <span id="total"></span>
+      </div>
+      <input id="customer-name" placeholder="Customer name" autocomplete="off">
+      <input id="note" placeholder="Note (optional), e.g. no onions" autocomplete="off">
+      <div class="cart-buttons">
+        <button id="clear">Clear</button>
+        <button id="done" class="primary" disabled>Done</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="menu.js"></script>
+  <script src="store.js"></script>
+  <script src="order.js"></script>
+</body>
+</html>
