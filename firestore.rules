@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Copy all of this into Firebase: Firestore Database → Rules → Publish.
+//
+// Each kitchen's data lives under its kitchen code. Only a device that knows
+// the code can read or change it, and nobody can list the codes. The app
+// creates codes that are long enough to be impossible to guess.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /kitchens/{code}/{collection}/{docId} {
+      allow read, write: if code.size() >= 12
+                         && collection in ['orders', 'settings'];
+    }
+  }
+}

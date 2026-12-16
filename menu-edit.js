@@ -1,7 +1,7 @@
 // ===== EDIT MENU PAGE =====
 // Works on a copy of the menu. Nothing changes until you tap Save.
 
-let items = Store.getMenu().map((item) => ({ ...item }));
+let items = [];
 let unsaved = false;
 
 const rowsEl = document.getElementById('rows');
@@ -89,4 +89,9 @@ function showToast(text, isError = false) {
   showToast.timer = setTimeout(() => (toast.className = 'toast'), 2500);
 }
 
-render();
+// Wait for the saved menu to load, then show it
+rowsEl.innerHTML = '<p class="empty">Loading…</p>';
+Store.whenReady(() => {
+  items = Store.getMenu();
+  render();
+});

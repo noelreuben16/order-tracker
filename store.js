@@ -1,91 +1,221 @@
 // ===== WHERE ORDERS ARE SAVED =====
-// For now, orders are saved inside this browser (localStorage). That means the
-// order screen and the kitchen board only sync when they're open in the SAME
-// browser, e.g. two tabs on your laptop. That's perfect for testing.
+// Two modes:
+//  - FIREBASE MODE (when firebase-config.js is filled in): orders are saved
+//    online, so the order tablet and the kitchen tablet see the same thing.
+//    If the internet drops for a moment, changes wait and send themselves
+//    when it comes back.
+//  - TEST MODE (firebase-config.js empty): saved in this browser only.
 //
-// Later, we replace this file with a Firebase version so two tablets can share
-// orders over the internet. The rest of the app won't need to change.
+// The other files just call Store.getOrders(), Store.addOrder() and so on.
+// They don't need to know which mode is running.
 
 const Store = (() => {
-  const ORDERS_KEY = 'ot-orders';
-  const COUNTER_KEY = 'ot-counter';
+  const TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
+  const useFirebase = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG.apiKey;
+  const kitchenCode = localStorage.getItem('ot-kitchen-code') || '';
+
+  // Our own copies of the data, kept up to date as changes come in
+  let orders = [];
+  let menu = null; // null means "not set yet", so we use DEFAULT_MENU
+  let counter = null; // { date, last }
+
   const listeners = [];
+  const notify = () => listeners.forEach((fn) => fn());
 
-  function read(key, fallback) {
-    try {
-      return JSON.parse(localStorage.getItem(key)) ?? fallback;
-    } catch {
-      return fallback;
-    }
+  let ready = false;
+  const readyCallbacks = [];
+  function markReady() {
+    if (ready) return;
+    ready = true;
+    readyCallbacks.splice(0).forEach((fn) => fn());
   }
-
-  function saveOrders(orders) {
-    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-    listeners.forEach((fn) => fn());
-  }
-
-  const MENU_KEY = 'ot-menu';
-
-  // The "storage" event fires when ANOTHER tab changes the data
-  window.addEventListener('storage', (e) => {
-    if (e.key === ORDERS_KEY || e.key === MENU_KEY) listeners.forEach((fn) => fn());
-  });
 
   function today() {
     return new Date().toLocaleDateString('en-CA'); // e.g. 2026-12-16
   }
 
+  // ---------- Firebase mode ----------
+  let kitchen; // the online folder for this kitchen's data
+
+  function startFirebase() {
+    // No kitchen code on this device yet: go to the home page to enter one
+    if (!kitchenCode) {
+      if (!document.body.classList.contains('home')) location.replace('index.html');
+      return;
+    }
+
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.firestore();
+    // Keep a copy on the device so short internet drops don't matter
+    db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+    kitchen = db.collection('kitchens').doc(kitchenCode);
+    const loaded = { orders: false, menu: false, counter: false };
+    const done = (part) => {
+      loaded[part] = true;
+      if (loaded.orders && loaded.menu && loaded.counter) markReady();
+      notify();
+    };
+
+    kitchen
+      .collection('orders')
+      .where('createdAt', '>', Date.now() - TWO_DAYS)
+      .onSnapshot((snap) => {
+        orders = snap.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
+        done('orders');
+      }, showError);
+
+    kitchen.collection('settings').doc('menu').onSnapshot((doc) => {
+      menu = doc.exists ? doc.data().items : null;
+      done('menu');
+    }, showError);
+
+    kitchen.collection('settings').doc('counter').onSnapshot((doc) => {
+      counter = doc.exists ? doc.data() : null;
+      done('counter');
+    }, showError);
+  }
+
+  // ---------- Test mode (this browser only) ----------
+  function loadLocal() {
+    const read = (key) => {
+      try {
+        return JSON.parse(localStorage.getItem(key));
+      } catch {
+        return null;
+      }
+    };
+    orders = (read('ot-orders') || []).filter((o) => o.createdAt > Date.now() - TWO_DAYS);
+    menu = read('ot-menu');
+    counter = read('ot-counter');
+  }
+
+  function saveLocal() {
+    localStorage.setItem('ot-orders', JSON.stringify(orders));
+    localStorage.setItem('ot-menu', JSON.stringify(menu));
+    localStorage.setItem('ot-counter', JSON.stringify(counter));
+    notify();
+  }
+
+  function startLocal() {
+    loadLocal();
+    // Another tab changed something
+    window.addEventListener('storage', (e) => {
+      if (e.key && e.key.startsWith('ot-')) {
+        loadLocal();
+        notify();
+      }
+    });
+    markReady();
+  }
+
+  // ---------- Banners for problems ----------
+  function banner(id, text, color) {
+    let el = document.getElementById(id);
+    if (!text) return el && el.remove();
+    if (!el) {
+      el = document.createElement('div');
+      el.id = id;
+      el.className = 'status-banner';
+      document.body.prepend(el);
+    }
+    el.textContent = text;
+    el.style.background = color;
+  }
+
+  function showError(error) {
+    console.error(error);
+    const text =
+      error.code === 'permission-denied'
+        ? 'Firebase refused access. Check the kitchen code and the database rules.'
+        : 'Problem connecting to Firebase: ' + error.message;
+    banner('error-banner', text, '#d64545');
+  }
+
+  function updateOnlineBanner() {
+    banner(
+      'offline-banner',
+      navigator.onLine ? '' : 'No internet. Changes are saved here and will send when it comes back.',
+      '#b7791f'
+    );
+  }
+
+  if (useFirebase) {
+    window.addEventListener('online', updateOnlineBanner);
+    window.addEventListener('offline', updateOnlineBanner);
+    updateOnlineBanner();
+    startFirebase();
+  } else {
+    startLocal();
+  }
+
+  // ---------- What the rest of the app uses ----------
   return {
-    // Run a function whenever orders change (here or on the other screen)
+    useFirebase,
+    kitchenCode,
+
+    isReady: () => ready,
+
+    // Run once the first data has arrived
+    whenReady(fn) {
+      ready ? fn() : readyCallbacks.push(fn);
+    },
+
+    // Run whenever anything changes (here or on the other device)
     onChange(fn) {
       listeners.push(fn);
     },
 
-    // The menu: [{ name, price }]
     getMenu() {
-      return read(MENU_KEY, DEFAULT_MENU);
+      return (menu || DEFAULT_MENU).map((item) => ({ ...item }));
     },
 
-    saveMenu(menu) {
-      localStorage.setItem(MENU_KEY, JSON.stringify(menu));
-      listeners.forEach((fn) => fn());
+    saveMenu(newMenu) {
+      menu = newMenu;
+      if (useFirebase) {
+        kitchen.collection('settings').doc('menu').set({ items: newMenu }).catch(showError);
+      } else {
+        saveLocal();
+      }
     },
 
     getOrders() {
-      return read(ORDERS_KEY, []);
+      return orders.slice();
     },
 
     // Order numbers start again at 1 every day
     peekNextNumber() {
-      const counter = read(COUNTER_KEY, { date: today(), last: 0 });
-      return counter.date === today() ? counter.last + 1 : 1;
+      return counter && counter.date === today() ? counter.last + 1 : 1;
     },
 
     addOrder({ name, note, items }) {
       const number = this.peekNextNumber();
-      localStorage.setItem(COUNTER_KEY, JSON.stringify({ date: today(), last: number }));
+      const order = { number, name, note, items, status: 'open', createdAt: Date.now() };
 
-      const order = {
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        number,
-        name,
-        note,
-        items, // [{ name, price, qty, done }]
-        status: 'open', // open | done | cancelled
-        createdAt: Date.now(),
-      };
+      if (useFirebase) {
+        // Save the order and the new counter together
+        const ref = kitchen.collection('orders').doc();
+        const batch = firebase.firestore().batch();
+        batch.set(ref, order);
+        batch.set(kitchen.collection('settings').doc('counter'), { date: today(), last: number });
+        batch.commit().catch(showError);
+        return { ...order, id: ref.id };
+      }
 
-      // Keep only the last 2 days of orders so storage doesn't fill up
-      const twoDaysAgo = Date.now() - 2 * 24 * 60 * 60 * 1000;
-      const orders = this.getOrders().filter((o) => o.createdAt > twoDaysAgo);
-      orders.push(order);
-      saveOrders(orders);
-      return order;
+      const saved = { ...order, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+      orders.push(saved);
+      counter = { date: today(), last: number };
+      saveLocal();
+      return saved;
     },
 
     updateOrder(id, changes) {
-      const orders = this.getOrders().map((o) => (o.id === id ? { ...o, ...changes } : o));
-      saveOrders(orders);
+      if (useFirebase) {
+        kitchen.collection('orders').doc(id).update(changes).catch(showError);
+      } else {
+        orders = orders.map((o) => (o.id === id ? { ...o, ...changes } : o));
+        saveLocal();
+      }
     },
   };
 })();

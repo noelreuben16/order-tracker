@@ -15,6 +15,10 @@ function minutesAgo(time) {
 }
 
 function render() {
+  if (!Store.isReady()) {
+    ordersEl.innerHTML = '<p class="empty">Connecting…</p>';
+    return;
+  }
   const orders = openOrders();
 
   // Beep for orders we haven't seen before

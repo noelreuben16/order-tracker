@@ -56,7 +56,8 @@ function render() {
 }
 
 function updateDoneButton() {
-  doneButton.disabled = Object.keys(cart).length === 0 || nameInput.value.trim() === '';
+  doneButton.disabled =
+    !Store.isReady() || Object.keys(cart).length === 0 || nameInput.value.trim() === '';
 }
 
 // Tap a menu item: add one

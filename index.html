@@ -10,10 +10,75 @@
   <main class="chooser">
     <img class="chef-photo" src="images/chef.jpg" alt="Our chef">
     <h1><img class="home-logo" src="images/logo.svg" alt="Home Exotics"></h1>
-    <p>Which screen is this device?</p>
-    <a class="big-link" href="order.html">Order screen<small>Device 1: take orders</small></a>
-    <a class="big-link dark" href="board.html">Kitchen board<small>Device 2: make orders</small></a>
-    <a class="small-link" href="menu.html">Edit menu</a>
+
+    <!-- Shown once per device, until it has a kitchen code -->
+    <section id="setup" class="setup" hidden>
+      <h2>Set up this device</h2>
+      <p>Both tablets need the same kitchen code. It keeps your orders private.</p>
+      <form id="join-form" class="join">
+        <input id="code-input" placeholder="Enter kitchen code" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="primary">Join</button>
+      </form>
+      <p class="muted">First device? <button id="create-code" class="link-button">Create a new kitchen code</button></p>
+    </section>
+
+    <section id="links" hidden>
+      <p>Which screen is this device?</p>
+      <a class="big-link" href="order.html">Order screen<small>Device 1: take orders</small></a>
+      <a class="big-link dark" href="board.html">Kitchen board<small>Device 2: make orders</small></a>
+      <a class="small-link" href="menu.html">Edit menu</a>
+    </section>
+
+    <p id="mode-line" class="mode-line"></p>
   </main>
+
+  <script src="firebase-config.js"></script>
+  <script>
+    const useFirebase = !!FIREBASE_CONFIG.apiKey;
+    const code = localStorage.getItem('ot-kitchen-code');
+    const modeLine = document.getElementById('mode-line');
+
+    if (!useFirebase) {
+      document.getElementById('links').hidden = false;
+      modeLine.textContent = 'Test mode: orders only sync between tabs in this browser.';
+    } else if (!code) {
+      document.getElementById('setup').hidden = false;
+    } else {
+      document.getElementById('links').hidden = false;
+      modeLine.innerHTML = `Kitchen code: <b>${code}</b> · <button class="link-button" id="change">Change</button>`;
+      document.getElementById('change').onclick = () => {
+        if (confirm('Remove the kitchen code from this device? You will need to enter it again.')) {
+          localStorage.removeItem('ot-kitchen-code');
+          location.reload();
+        }
+      };
+    }
+
+    function saveCode(newCode) {
+      localStorage.setItem('ot-kitchen-code', newCode);
+      location.reload();
+    }
+
+    // Join an existing kitchen
+    document.getElementById('join-form').onsubmit = (e) => {
+      e.preventDefault();
+      const typed = document.getElementById('code-input').value.trim().toLowerCase().replace(/\s+/g, '');
+      if (typed.length < 12) return alert('That code is too short. Check it and try again.');
+      saveCode(typed);
+    };
+
+    // Make a brand new random code, e.g. "k7mq-2xpz-9tdh"
+    document.getElementById('create-code').onclick = () => {
+      const letters = 'abcdefghjkmnpqrstuvwxyz23456789'; // no look-alikes like 0/o or 1/l
+      const random = crypto.getRandomValues(new Uint32Array(12));
+      let newCode = '';
+      random.forEach((n, i) => {
+        newCode += letters[n % letters.length];
+        if (i === 3 || i === 7) newCode += '-';
+      });
+      alert(`Your kitchen code is:\n\n${newCode}\n\nEnter this same code on the other tablet. You can always see it at the bottom of this page.`);
+      saveCode(newCode);
+    };
+  </script>
 </body>
 </html>
